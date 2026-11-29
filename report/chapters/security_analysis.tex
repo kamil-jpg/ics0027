@@ -1,18 +1,19 @@
 \section{Test method and results}
 
-I used three methods. First, an automatic test suite checks the core library, the web application, the command-line tool and the TLS connection. The tests use their own temporary database, storage directory and certificate. Second, I attacked a running HTTPS server with a script, with two users, Alice and Bob. Third, I reviewed the source code for missing checks, shell calls, raw SQL and places where a secret could enter a log.
+I tested the core library, web application and command-line tool with an automated suite using temporary databases, storage directories and certificates. The suite exercises CSRF and cross-user access with separate Alice and Bob accounts. A separate HTTPS smoke test starts Uvicorn with a temporary certificate and checks the TLS connection and response headers. I also reviewed the source for missing checks, shell calls, raw SQL and places where secrets could enter logs.
 
-The suite has 53 tests in five files. All 53 passed, found no broken requirements. The tests cover CSRF, access control, SQL injection, XSS, upload types and sizes, path and link attacks, encryption and tampering, secure deletion, sessions and login failures, memory cleanup, log content, generic errors and a real HTTPS connection. The commands to repeat the run are:
+The suite has 53 tests in five files, and all 53 passed. A separate \texttt{pip check} reported no broken dependencies. The tests cover CSRF, access control, SQL injection, XSS, upload types and sizes, path and link attacks, encryption and tampering, secure deletion, sessions and login failures, memory cleanup, log content, generic errors and a real HTTPS connection. The commands to repeat the run are:
 
 \begin{lstlisting}[frame=single, basicstyle=\small, breaklines=true]
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python -m pytest -v --junitxml=docs/checkpoint3-results.xml
+python -m pip check
 \end{lstlisting}
 
 \section{Attack demonstrations}
 
-\textbf{CSRF.} The test signs in as Alice and uploads a file. It opens a second session and sends nine requests to the upload, delete and logout routes. Each route gets a request without a token, one with the text \texttt{forged-token} and one with the token of the second session. All nine return 403. The file stays in place and can be downloaded. After that, the valid token of Alice deletes the file. On the running server, an upload without a token and a delete with a forged token also returned 403.
+\textbf{CSRF.} The test signs in as Alice and uploads a file. It opens a second session and sends nine requests to the upload, delete and logout routes. Each route gets a request without a token, one with the text \texttt{forged-token} and one with the token of the second session. All nine return 403. The file stays in place and can be downloaded. After that, Alice's valid token deletes the file. These attack requests run through FastAPI's test client; the separate HTTPS smoke test verifies the live TLS setup.
 
 \textbf{Access to the file of another user.} Alice uploads \texttt{notes.txt}. Bob does not see it in his list. Bob requests the download and delete routes with the ID of the file of Alice. For the delete request he uses his own valid CSRF token, so that only the owner check can stop him. Both return 404. In the command-line tool, Bob tries to decrypt and delete \texttt{notes.txt} by name. Both commands fail with exit code 1 and create no output. The blob stays on disk, and Alice can still use her file.
 

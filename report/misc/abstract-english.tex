@@ -2,7 +2,7 @@ This report describes a secure web-based file encryption and management system f
 
 Passwords are hashed with Argon2id. Each file is encrypted with AES-256-GCM under a per-user master key that a password-derived key protects. The web interface uses TLS, server-side sessions, CSRF tokens, a strict Content Security Policy, an upload allowlist and parameterized database queries. The application checks the owner on every file operation and rejects path traversal and links. Structured audit events do not contain secrets.
 
-I verified the controls with 53 automatic tests and with attacks on a running server. The attacks covered CSRF, access to another user's file, SQL injection, XSS, unsafe uploads, path traversal, tampering and secret leakage. All tests passed. Memory wiping and secure deletion are best-effort measures, and the report states these limits.
+I evaluated the controls with an automated test suite and a source review. The tests cover CSRF, cross-user file access, SQL injection, XSS, unsafe uploads, path traversal, tampering and secret handling; all 53 passed. Python cannot guarantee complete erasure of secrets from memory, and overwriting a file cannot guarantee physical erasure from every storage device.
 
 % No need to change this
 The thesis is in \langEng~and contains \calculatepages pages of text, 
