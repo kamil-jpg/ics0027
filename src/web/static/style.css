@@ -1,21 +1,9 @@
 body {
-  font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  font-family: Arial, sans-serif;
   max-width: 640px;
-  margin: 3rem auto;
+  margin: 2rem auto;
   padding: 0 1rem;
-  color: #1a1a1a;
-  background: #f7f7f9;
-}
-
-h1 {
-  font-size: 1.4rem;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
+  line-height: 1.5;
 }
 
 form.inline {
@@ -24,28 +12,25 @@ form.inline {
 
 label {
   display: block;
-  margin-top: 0.75rem;
-  font-size: 0.9rem;
+  margin-top: 1rem;
 }
 
 input[type="text"],
 input[type="password"],
 input[type="file"] {
+  display: block;
   width: 100%;
-  padding: 0.5rem;
+  max-width: 24rem;
   margin-top: 0.25rem;
   box-sizing: border-box;
 }
 
 button {
   margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  cursor: pointer;
 }
 
 .error {
-  color: #b00020;
-  font-size: 0.9rem;
+  color: #a00000;
 }
 
 table {
@@ -56,10 +41,17 @@ table {
 
 td, th {
   text-align: left;
-  padding: 0.4rem;
-  border-bottom: 1px solid #eee;
+  padding: 0.25rem;
+  border-bottom: 1px solid #ddd;
+  overflow-wrap: anywhere;
 }
 
 nav a {
   margin-right: 1rem;
+}
+
+footer {
+  margin-top: 2rem;
+  color: #555;
+  font-size: 0.85rem;
 }
